@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Meet Gem, a playful Shih Tzu with his own little corner of the sky.">
+  <title>Gem | Small Dog, Big Orbit</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #251737;
+      --muted: #5d506d;
+      --violet: #653da7;
+      --violet-dark: #472579;
+      --line: #e5dbed;
+      --paper: #fcfaff;
+      --display: Georgia, "Times New Roman", serif;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button { color: inherit; font: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid #8052cf; outline-offset: 4px; }
+    .page-width { width: min(82rem, calc(100% - 5rem)); margin-inline: auto; }
+
+    .skip-link {
+      position: fixed;
+      top: .6rem;
+      left: .6rem;
+      z-index: 5;
+      padding: .7rem 1rem;
+      background: white;
+      border-radius: .6rem;
+      transform: translateY(-160%);
+    }
+    .skip-link:focus { transform: none; }
+
+    .site-header {
+      min-height: 5.5rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      gap: .65rem;
+      font: bold 1.75rem/1 var(--display);
+      letter-spacing: -.06em;
+      text-decoration: none;
+    }
+    .wordmark-dot { color: var(--violet); margin-left: -.6rem; }
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: .85rem;
+      color: white;
+      background: linear-gradient(145deg, #9268d6, #6336a6);
+      box-shadow: 0 .25rem .65rem #7544b13b, inset 0 1px #ffffff60;
+    }
+    .paw {
+      width: 12px;
+      height: 9px;
+      border-radius: 70% 70% 50% 50%;
+      background: currentColor;
+      position: relative;
+      transform: translateY(4px) rotate(-12deg);
+    }
+    .paw::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: -5px;
+      width: 4px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 4px -4px currentColor, 10px -4px currentColor, 14px 0 currentColor;
+    }
+    .nav-list { display: flex; gap: clamp(1rem, 3vw, 2.5rem); margin: 0; padding: 0; list-style: none; }
+    .nav-list a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: .95rem;
+      font-weight: 650;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+    .nav-list a:hover { color: var(--violet); }
+    .motion-button {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .62rem .9rem;
+      border: 1px solid var(--line);
+      border-radius: 99rem;
+      background: #fff;
+      color: var(--violet-dark);
+      font-size: .875rem;
+      font-weight: 650;
+    }
+    .motion-button:hover { background: #f0e8fd; }
+    .motion-icon { width: 9px; height: 10px; border-inline: 2px solid currentColor; }
+    [data-motion="paused"] .motion-icon {
+      width: 0;
+      border: 5px solid transparent;
+      border-left: 8px solid currentColor;
+      border-right: 0;
+    }
+
+    /* Hero and floating scene */
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: .87fr 1fr;
+      align-items: center;
+      min-height: clamp(30rem, 48vw, 39rem);
+      overflow: hidden;
+      border: 1px solid #dbcbee;
+      border-radius: clamp(1.6rem, 4vw, 3rem);
+      background:
+        radial-gradient(ellipse at 89% 13%, #f9ddf2b0, transparent 39%),
+        radial-gradient(ellipse at 7% 5%, #fff8fb, transparent 62%),
+        linear-gradient(143deg, #f6edfc, #e5d9fa 57%, #dcdafa);
+      box-shadow: 0 1.15rem 3rem -1.8rem #8767bf6e, inset 0 1px #fff;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle, #a48ec36b .6px, transparent 1px) 0 0 / 19px 19px;
+      mask-image: linear-gradient(100deg, transparent 19%, #000 79%);
+      pointer-events: none;
+    }
+    .hero-copy { z-index: 1; padding: 3.5rem 0 3rem clamp(2rem, 5.5vw, 5.25rem); }
+    .eyebrow {
+      margin: 0 0 .8rem;
+      color: var(--violet);
+      font-size: .8rem;
+      font-weight: 750;
+      line-height: 1.4;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      margin-bottom: 1.45rem;
+      padding: .5rem .9rem;
+      border: 1px solid #cdb7e7;
+      border-radius: 99rem;
+      background: #ffffff6c;
+    }
+    .spark-icon, .sky-star {
+      clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+    }
+    .spark-icon { width: .8rem; height: .8rem; background: #9157c4; }
+    h1, h2, h3 { font-family: var(--display); font-weight: normal; }
+    h1 {
+      margin: 0;
+      font-size: clamp(3.2rem, 7.16vw, 6.85rem);
+      line-height: .94;
+      letter-spacing: -.068em;
+    }
+    h1 em { color: var(--violet); font-weight: normal; letter-spacing: -.063em; }
+    .hero-description {
+      max-width: 24rem;
+      margin: 1.5rem 0 1.65rem;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.55vw, 1.15rem);
+      line-height: 1.62;
+    }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; column-gap: .95rem; row-gap: .65rem; }
+    .primary-button {
+      display: inline-flex;
+      align-items: center;
+      gap: .8rem;
+      min-height: 3.25rem;
+      padding: .65rem 1.2rem;
+      border: 1px solid #53278b;
+      border-radius: 99rem;
+      background: linear-gradient(135deg, #8350bd, #6636a4);
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 .45rem 1.05rem #62359a45, inset 0 1px #ffffff3b;
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .primary-button:hover { transform: translateY(-3px); box-shadow: 0 .7rem 1.1rem #62359a4f; }
+    .primary-button:active { transform: translateY(1px); }
+    .treat-status { margin: 0; color: var(--muted); font-size: .9rem; }
+    .bone { display: inline-block; position: relative; width: 1.25rem; height: .36rem; border-radius: 99rem; background: currentColor; }
+    .bone::before, .bone::after {
+      content: "";
+      position: absolute;
+      top: -.25rem;
+      width: .47rem;
+      height: .47rem;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 .38rem currentColor;
+    }
+    .bone::before { left: -.07rem; }
+    .bone::after { right: -.07rem; }
+    .button-bone { transform: rotate(-31deg); }
+
+    .sky { position: relative; align-self: stretch; min-width: 0; min-height: 100%; pointer-events: none; }
+    .sky-glow, .orbit-ring { position: absolute; left: 49%; top: 49%; translate: -50% -50%; border-radius: 50%; }
+    .sky-glow { width: 95%; height: 90%; background: radial-gradient(ellipse, #fff9f7 2%, #f1dbf591 49%, transparent 69%); }
+    .orbit-ring { width: 86%; aspect-ratio: 1; border: 1px solid #ffffffa0; }
+    .orbit-ring-inside { width: 72%; border: 1px dashed #9672bd60; }
+    .portrait {
+      position: absolute;
+      top: 8.5%;
+      left: 11%;
+      width: 75%;
+      height: 84%;
+      z-index: 2;
+      --float-time: 7.8s;
+      --float-y: -15px;
+      --float-tilt: 1.8deg;
+    }
+    .portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 .9rem 1.25rem #64458135);
+    }
+    .cloud-shadow {
+      position: absolute;
+      left: 23%;
+      bottom: 8%;
+      width: 53%;
+      height: 7%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, #6a48a041, transparent 71%);
+      animation: shadow-breathe 7.8s ease-in-out infinite;
+    }
+    .planet, .sky-star, .sky-biscuit { position: absolute; }
+    .planet { aspect-ratio: 1; border-radius: 50%; z-index: 1; }
+    .peach-planet {
+      top: 14%;
+      right: 11%;
+      width: clamp(2.65rem, 6.5vw, 5.25rem);
+      background: radial-gradient(circle at 34% 29%, #fff0cd, #ffce9b 35%, #cc82ac 79%);
+      box-shadow: inset -5px -7px 24px #a552a05e, 0 .8rem 1.7rem #965d9b40;
+      --float-time: 9.4s;
+      --float-delay: -4s;
+      --float-x: 10px;
+      --float-y: -15px;
+    }
+    .peach-planet::after {
+      content: "";
+      position: absolute;
+      inset: 34% -36%;
+      border: 2px solid #fff0df;
+      border-top-color: #ffdfa258;
+      border-radius: 50%;
+      transform: rotate(-25deg);
+    }
+    .violet-planet {
+      left: 3%;
+      bottom: 25%;
+      width: clamp(1.9rem, 5vw, 3.4rem);
+      background: radial-gradient(circle at 30% 24%, #f7e4ff, #ac91de 55%, #7954b6);
+      box-shadow: 0 .8rem 1.4rem #6b4a9848;
+      --float-time: 6.7s;
+      --float-delay: -2s;
+      --float-x: -8px;
+    }
+    .sky-star { z-index: 3; width: 1.15rem; aspect-ratio: 1; background: #fff8e9; }
+    .star-top { top: 9%; left: 32%; width: 1.85rem; --float-time: 8.5s; --float-delay: -2s; }
+    .star-left { top: 38%; left: 7%; background: #a578d7; --float-delay: -4s; }
+    .star-right { right: 8%; top: 49%; width: 1.65rem; background: #fff4c8; --float-time: 7s; --float-delay: -2s; }
+    .star-bottom { right: 24%; bottom: 7%; background: #b78ddc; --float-time: 6s; }
+    .sky-biscuit {
+      display: grid;
+      place-items: center;
+      right: 10%;
+      bottom: 19%;
+      width: 3.9rem;
+      aspect-ratio: 1;
+      z-index: 3;
+      color: #fff0ca;
+      background: radial-gradient(circle at 25% 12%, #fff9, transparent 58%), #de9f73;
+      border: 1px solid #fff8;
+      border-radius: 1.3rem;
+      box-shadow: 0 .6rem 1.4rem #91648c44, inset 0 -4px #a76c5b2d;
+      --float-time: 6.4s;
+      --float-delay: -2.5s;
+      --float-angle: 14deg;
+      --float-tilt: 7deg;
+      --float-x: 9px;
+    }
+    .sky-biscuit .bone { transform: scale(1.2) rotate(-24deg); }
+    .drift { animation: drift var(--float-time, 7.2s) ease-in-out var(--float-delay, 0s) infinite; }
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0) rotate(var(--float-angle, 0deg)); }
+      50% { transform: translate(var(--float-x, 4px), var(--float-y, -11px)) rotate(calc(var(--float-angle, 0deg) + var(--float-tilt, 4deg))); }
+    }
+    @keyframes shadow-breathe {
+      50% { transform: scale(.9); opacity: .65; }
+    }
+    .treat-burst { position: absolute; inset: 0; z-index: 4; }
+    .treat-burst span {
+      position: absolute;
+      top: 38%;
+      left: 52%;
+      color: #a24fc0;
+      font-size: 1.6rem;
+      text-shadow: 0 0 7px #fff;
+      animation: scatter .85s ease-out both;
+    }
+    .treat-burst span:nth-child(2n) { color: #ed8e9f; }
+    .treat-burst span:nth-child(3n) { color: #885cbd; }
+    @keyframes scatter {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
+      23% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--burst-x), var(--burst-y)) scale(1.35); }
+    }
+    [data-motion="paused"] { scroll-behavior: auto; }
+    [data-motion="paused"] .drift,
+    [data-motion="paused"] .cloud-shadow { animation-play-state: paused; }
+    [data-motion="paused"] :is(.primary-button, .gallery-card, .routine-card):is(:hover, :active) { transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html:not([data-motion="on"]) { scroll-behavior: auto; }
+      html:not([data-motion="on"]) :is(.drift, .cloud-shadow) { animation-play-state: paused; }
+      html:not([data-motion="on"]) :is(.primary-button, .gallery-card, .routine-card) { transition: none; transform: none; }
+    }
+
+    /* Profile, routine, meal tracker, and gallery */
+    .content-section { margin-top: clamp(3.5rem, 8vw, 7rem); scroll-margin-top: 1.5rem; }
+    h2 {
+      margin: 0;
+      font-size: clamp(2.25rem, 4.6vw, 4.1rem);
+      line-height: 1.05;
+      letter-spacing: -.065em;
+    }
+    .section-description { max-width: 36rem; margin: .85rem 0 0; color: var(--muted); line-height: 1.7; }
+    .about { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; margin-top: clamp(3.5rem, 6vw, 5.5rem); padding-inline: clamp(0rem, 3vw, 2.8rem); }
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      width: fit-content;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 1.4rem;
+      background: #fff;
+      box-shadow: 0 1rem 2rem -1.65rem #5e378b72;
+    }
+    .facts div { padding: 1rem clamp(.8rem, 2.2vw, 1.7rem); }
+    .facts div + div { border-left: 1px solid var(--line); }
+    .facts dt { color: var(--muted); font-size: .82rem; }
+    .facts dd { margin: .25rem 0 0; font-size: .95rem; font-weight: 700; white-space: nowrap; }
+    .routine-grid, .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.6rem; }
+    .routine-card {
+      position: relative;
+      min-height: 15rem;
+      overflow: hidden;
+      padding: clamp(1.15rem, 3vw, 2.15rem);
+      border: 1px solid #fff9;
+      border-radius: 1.65rem;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .routine-card:hover { transform: translateY(-5px); box-shadow: 0 1rem 2rem -1rem #6a42823b; }
+    .morning { background: linear-gradient(145deg, #fff3db, #ffe8dd); }
+    .afternoon { background: linear-gradient(145deg, #f2f8df, #e0efdd); }
+    .evening { background: linear-gradient(145deg, #f2eafa, #e7e0fa); }
+    .routine-card h3 { margin: 0; font-size: clamp(1.55rem, 2.6vw, 2.2rem); letter-spacing: -.04em; }
+    .routine-card p:last-child { max-width: 17rem; margin: .65rem 0 0; color: #52465c; line-height: 1.55; }
+    .routine-icon { display: block; width: 2.6rem; aspect-ratio: 1; margin-bottom: 1.1rem; border-radius: 50%; }
+    .sun-icon { background: radial-gradient(circle at 30% 25%, #ffefad, #f0ab51); box-shadow: 0 4px 15px #eca65e66; }
+    .ball-icon { background: repeating-linear-gradient(128deg, transparent 0 13px, #faffdb 14px 16px, transparent 17px 27px), radial-gradient(circle at 30% 25%, #e2f397, #83a53e); box-shadow: 0 4px 15px #8da55664; }
+    .moon-icon { box-shadow: inset 10px -5px #9271c8, inset 13px -5px #bb9cdd; transform: rotate(-15deg); }
+
+    .food-plan {
+      display: grid;
+      grid-template-columns: .65fr 1fr;
+      align-items: start;
+      gap: clamp(1.35rem, 5vw, 4.3rem);
+      border: 1px solid var(--line);
+      border-radius: 2rem;
+      padding: clamp(1.15rem, 4vw, 3rem);
+      background: linear-gradient(135deg, #f6efff, #fff);
+    }
+    .table-frame { overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: white; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td { padding: .55rem .42rem; text-align: center; }
+    thead th { background: #ede3fa; color: var(--violet-dark); font-size: .89rem; }
+    tr > :first-child { width: 30%; padding-left: clamp(.6rem, 2vw, 1rem); text-align: left; }
+    tbody th { font-size: .92rem; font-weight: 650; }
+    tbody tr { border-top: 1px solid #eee7f4; }
+    tbody tr:nth-child(even) { background: #fbf8fe; }
+    tbody tr:hover { background: #f3ecfc; }
+    td input { width: 1.18rem; height: 1.18rem; margin: .12rem; accent-color: var(--violet); vertical-align: middle; cursor: pointer; }
+
+    .gallery-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 1.45rem;
+      background: white;
+      text-decoration: none;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .gallery-card:hover { transform: translateY(-5px); box-shadow: 0 1rem 2rem -1rem #6a42824f; }
+    .gallery-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .cloud-card img { padding: 6%; object-fit: contain; background: radial-gradient(ellipse at 50% 30%, #fff6ff, #e5d3f8 75%); }
+    .gallery-card span { display: block; padding: 1rem 1.15rem; color: var(--violet-dark); font-weight: 650; }
+    .lightbox {
+      max-width: min(52rem, calc(100vw - 2rem));
+      max-height: calc(100dvh - 2rem);
+      padding: .75rem;
+      border: 0;
+      border-radius: 1.3rem;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    .lightbox::backdrop { background: #20102ee0; }
+    .lightbox figure { margin: 0; }
+    .lightbox img { width: auto; margin-inline: auto; max-height: min(66vh, 38rem); object-fit: contain; border-radius: .75rem; background: #e9daf9; }
+    .lightbox figcaption { padding: .8rem .55rem .25rem; font-weight: 650; }
+    .close-button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 1px solid #ddd0eb;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--violet-dark);
+      font-size: 1.6rem;
+    }
+    .site-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .7rem;
+      margin-top: clamp(3rem, 6vw, 5.5rem);
+      padding-block: 1.4rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .site-footer p { margin: 0; }
+    .site-footer a { color: var(--violet-dark); text-underline-offset: 3px; }
+
+    @media (max-width: 62rem) {
+      .page-width { width: calc(100% - 3rem); }
+      .about { grid-template-columns: 1fr; gap: 1.2rem; }
+    }
+    @media (max-width: 46rem) {
+      .page-width { width: calc(100% - 2rem); }
+      .site-header { min-height: 0; grid-template-columns: 1fr auto; column-gap: .65rem; row-gap: .15rem; padding-top: .75rem; }
+      .site-header nav { grid-row: 2; grid-column: 1 / -1; }
+      .nav-list { justify-content: space-between; gap: .3rem; }
+      .nav-list a { font-size: .875rem; }
+      .motion-button { grid-column: 2; grid-row: 1; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { padding: 2.1rem 1.35rem .25rem; }
+      .hero-eyebrow { margin-bottom: 1rem; }
+      h1 { font-size: clamp(3.25rem, 11.5vw, 5.15rem); }
+      .hero-description { margin-block: 1rem; }
+      .sky { min-height: 0; aspect-ratio: 1.13; }
+      .portrait { top: 5%; height: 89%; }
+      .sky-biscuit { width: 2.9rem; border-radius: 1rem; }
+      .routine-grid { grid-template-columns: 1fr; }
+      .routine-card { min-height: 0; padding: 1.2rem 1.3rem; }
+      .routine-icon { float: right; margin-left: .8rem; }
+      .food-plan { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    }
+    @media (max-width: 25rem) {
+      .page-width { width: calc(100% - 1.25rem); }
+      .hero-copy { padding-inline: 1.1rem; }
+      .hero-actions { align-items: flex-start; }
+      .facts div { padding-inline: .65rem; }
+      .facts dd { font-size: .85rem; }
+      .day-end { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header page-width">
+    <a class="wordmark" href="#top" aria-label="Gem, home">
+      <span class="brand-icon" aria-hidden="true"><i class="paw"></i></span>
+      Gem<span class="wordmark-dot" aria-hidden="true">.</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><a href="#about">About</a></li>
+        <li><a href="#routine">Routine</a></li>
+        <li><a href="#meals">Food plan</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+      </ul>
+    </nav>
+    <button class="motion-button" id="motion-button" type="button" hidden>
+      <span class="motion-icon" aria-hidden="true"></span>
+      <span id="motion-label">Pause motion</span>
+    </button>
+  </header>
+
+  <main id="main" class="page-width">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow"><span class="spark-icon" aria-hidden="true"></span> Meet Gem</p>
+        <h1 id="hero-title">Small dog.<br><em>Big orbit.</em></h1>
+        <p class="hero-description">A fluffy little Shih Tzu with a soft spot for squeaky toys, sunny naps, and anyone holding a treat.</p>
+        <div class="hero-actions">
+          <button class="primary-button" id="treat-button" type="button" hidden>
+            <span class="bone button-bone" aria-hidden="true"></span>
+            Send a treat
+          </button>
+          <p class="treat-status" id="treat-status" role="status"></p>
+        </div>
+      </div>
+      <div class="sky">
+        <div class="sky-glow" aria-hidden="true"></div>
+        <div class="orbit-ring orbit-ring-outside" aria-hidden="true"></div>
+        <div class="orbit-ring orbit-ring-inside" aria-hidden="true"></div>
+        <span class="planet peach-planet drift" aria-hidden="true"></span>
+        <span class="planet violet-planet drift" aria-hidden="true"></span>
+        <span class="sky-star star-top drift" aria-hidden="true"></span>
+        <span class="sky-star star-left drift" aria-hidden="true"></span>
+        <span class="sky-star star-right drift" aria-hidden="true"></span>
+        <span class="sky-star star-bottom drift" aria-hidden="true"></span>
+        <div class="cloud-shadow" aria-hidden="true"></div>
+        <div class="portrait drift">
+          <img id="hero-dog" src="images/gem-cloud.png" alt="Illustration of Gem, a fluffy white-and-brown Shih Tzu, resting on a cloud">
+        </div>
+        <div class="sky-biscuit drift" aria-hidden="true"><span class="bone"></span></div>
+        <div class="treat-burst" id="treat-burst" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="content-section about" id="about" aria-labelledby="about-title">
+      <div>
+        <p class="eyebrow">The little things</p>
+        <h2 id="about-title">Hello, I’m Gem.</h2>
+        <p class="section-description">Call me Ge. My favorite room is whichever one you’re in, and I can hear a squeaky toy from the other side of the house.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Breed</dt><dd>Shih Tzu</dd></div>
+        <div><dt>Age</dt><dd>3 years</dd></div>
+        <div><dt>Coat</dt><dd>White &amp; brown</dd></div>
+      </dl>
+    </section>
+
+    <section class="content-section" id="routine" aria-labelledby="routine-title">
+      <p class="eyebrow">Daily routine</p>
+      <h2 id="routine-title">A day in Gem’s orbit</h2>
+      <div class="routine-grid">
+        <article class="routine-card morning">
+          <span class="routine-icon sun-icon" aria-hidden="true"></span>
+          <p class="eyebrow">Morning</p>
+          <h3>Sniff patrol</h3>
+          <p>Breakfast, then a garden walk to see what’s changed since yesterday.</p>
+        </article>
+        <article class="routine-card afternoon">
+          <span class="routine-icon ball-icon" aria-hidden="true"></span>
+          <p class="eyebrow">Afternoon</p>
+          <h3>Fetch break</h3>
+          <p>A few rounds of fetch, a good brush, and a nap in the sunniest spot.</p>
+        </article>
+        <article class="routine-card evening">
+          <span class="routine-icon moon-icon" aria-hidden="true"></span>
+          <p class="eyebrow">Evening</p>
+          <h3>Cuddle time</h3>
+          <p>Dinner, one last trip outside, and a spot by the family on the couch.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section food-plan" id="meals" aria-labelledby="meals-title">
+      <div>
+        <p class="eyebrow">Weekly food plan</p>
+        <h2 id="meals-title">Gem’s bowl</h2>
+        <p class="section-description">Check off each meal as Gem finishes it. The checklist starts fresh each Monday.</p>
+      </div>
+      <div class="table-frame">
+        <table id="meal-table" aria-labelledby="meals-title">
+          <thead>
+            <tr><th scope="col">Day</th><th scope="col">Breakfast</th><th scope="col">Lunch</th><th scope="col">Dinner</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Mon<span class="day-end">day</span></th>
+              <td><input type="checkbox" data-meal="mon-breakfast" aria-label="Monday breakfast"></td>
+              <td><input type="checkbox" data-meal="mon-lunch" aria-label="Monday lunch"></td>
+              <td><input type="checkbox" data-meal="mon-dinner" aria-label="Monday dinner"></td>
+            </tr>
+            <tr>
+              <th scope="row">Tue<span class="day-end">sday</span></th>
+              <td><input type="checkbox" data-meal="tue-breakfast" aria-label="Tuesday breakfast"></td>
+              <td><input type="checkbox" data-meal="tue-lunch" aria-label="Tuesday lunch"></td>
+              <td><input type="checkbox" data-meal="tue-dinner" aria-label="Tuesday dinner"></td>
+            </tr>
+            <tr>
+              <th scope="row">Wed<span class="day-end">nesday</span></th>
+              <td><input type="checkbox" data-meal="wed-breakfast" aria-label="Wednesday breakfast"></td>
+              <td><input type="checkbox" data-meal="wed-lunch" aria-label="Wednesday lunch"></td>
+              <td><input type="checkbox" data-meal="wed-dinner" aria-label="Wednesday dinner"></td>
+            </tr>
+            <tr>
+              <th scope="row">Thu<span class="day-end">rsday</span></th>
+              <td><input type="checkbox" data-meal="thu-breakfast" aria-label="Thursday breakfast"></td>
+              <td><input type="checkbox" data-meal="thu-lunch" aria-label="Thursday lunch"></td>
+              <td><input type="checkbox" data-meal="thu-dinner" aria-label="Thursday dinner"></td>
+            </tr>
+            <tr>
+              <th scope="row">Fri<span class="day-end">day</span></th>
+              <td><input type="checkbox" data-meal="fri-breakfast" aria-label="Friday breakfast"></td>
+              <td><input type="checkbox" data-meal="fri-lunch" aria-label="Friday lunch"></td>
+              <td><input type="checkbox" data-meal="fri-dinner" aria-label="Friday dinner"></td>
+            </tr>
+            <tr>
+              <th scope="row">Sat<span class="day-end">urday</span></th>
+              <td><input type="checkbox" data-meal="sat-breakfast" aria-label="Saturday breakfast"></td>
+              <td><input type="checkbox" data-meal="sat-lunch" aria-label="Saturday lunch"></td>
+              <td><input type="checkbox" data-meal="sat-dinner" aria-label="Saturday dinner"></td>
+            </tr>
+            <tr>
+              <th scope="row">Sun<span class="day-end">day</span></th>
+              <td><input type="checkbox" data-meal="sun-breakfast" aria-label="Sunday breakfast"></td>
+              <td><input type="checkbox" data-meal="sun-lunch" aria-label="Sunday lunch"></td>
+              <td><input type="checkbox" data-meal="sun-dinner" aria-label="Sunday dinner"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section gallery" id="gallery" aria-labelledby="gallery-title">
+      <p class="eyebrow">Illustrated gallery</p>
+      <h2 id="gallery-title">Gem, out and about</h2>
+      <div class="gallery-grid">
+        <a class="gallery-card cloud-card" href="images/gem-cloud.png">
+          <img src="images/gem-cloud.png" alt="Gem lounging on a fluffy cloud" loading="lazy">
+          <span>Above the clouds</span>
+        </a>
+        <a class="gallery-card" href="images/gem-fetch.png">
+          <img src="images/gem-fetch.png" alt="Gem leaping after a tennis ball in a flower-filled meadow" loading="lazy">
+          <span>One more throw</span>
+        </a>
+        <a class="gallery-card" href="images/gem-nap.png">
+          <img src="images/gem-nap.png" alt="Gem curled up on a crescent-shaped pillow beneath the stars" loading="lazy">
+          <span>Out like a light</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer page-width">
+    <p>Gem’s little corner of the sky</p>
+    <a href="#top">Back to Gem</a>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-caption">
+    <form method="dialog">
+      <button class="close-button" type="submit" aria-label="Close gallery image">&times;</button>
+    </form>
+    <figure>
+      <img id="lightbox-image" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </dialog>
+
+  <script>
+    // Save the checklist and treat count on this device.
+    function readSaved(key, fallback) {
+      try {
+        return JSON.parse(localStorage.getItem(key)) ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function save(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // The page still works when browser storage is unavailable.
+      }
+    }
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motionButton = document.querySelector("#motion-button");
+    const motionLabel = document.querySelector("#motion-label");
+    const burst = document.querySelector("#treat-burst");
+    let burstTimer;
+
+    function setMotion(paused) {
+      document.documentElement.dataset.motion = paused ? "paused" : "on";
+      motionLabel.textContent = paused ? "Resume motion" : "Pause motion";
+      if (paused) burst.replaceChildren();
+    }
+
+    setMotion(reducedMotion.matches);
+    reducedMotion.addEventListener("change", event => setMotion(event.matches));
+    motionButton.addEventListener("click", () => {
+      setMotion(document.documentElement.dataset.motion !== "paused");
+    });
+    motionButton.hidden = false;
+
+    // The floating hearts use the same motion setting as the clouds and planets.
+    const treatButton = document.querySelector("#treat-button");
+    const treatStatus = document.querySelector("#treat-status");
+    let treatCount = readSaved("gem-treats", 0);
+    if (!Number.isSafeInteger(treatCount) || treatCount < 0) treatCount = 0;
+
+    function showTreatCount() {
+      treatStatus.textContent = treatCount + (treatCount === 1 ? " virtual treat sent" : " virtual treats sent");
+    }
+
+    function scatterHearts() {
+      const hearts = document.createDocumentFragment();
+      for (let index = 0; index < 8; index++) {
+        const heart = document.createElement("span");
+        const angle = index * Math.PI / 4;
+        heart.textContent = index % 2 === 0 ? "♥" : "✦";
+        heart.style.setProperty("--burst-x", Math.cos(angle) * 110 + "px");
+        heart.style.setProperty("--burst-y", Math.sin(angle) * 90 - 45 + "px");
+        hearts.append(heart);
+      }
+      burst.replaceChildren(hearts);
+      clearTimeout(burstTimer);
+      burstTimer = setTimeout(() => burst.replaceChildren(), 900);
+    }
+
+    treatButton.addEventListener("click", () => {
+      treatCount++;
+      save("gem-treats", treatCount);
+      showTreatCount();
+      if (document.documentElement.dataset.motion === "on") scatterHearts();
+    });
+    showTreatCount();
+    treatButton.hidden = false;
+
+    const mealTable = document.querySelector("#meal-table");
+    const mealBoxes = Array.from(mealTable.querySelectorAll("[data-meal]"));
+
+    function getWeek() {
+      const monday = new Date();
+      monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+      return [monday.getFullYear(), monday.getMonth() + 1, monday.getDate()].join("-");
+    }
+
+    let displayedWeek;
+    function restoreMeals(week) {
+      const saved = readSaved("gem-meals", {});
+      const completed = saved.week === week && Array.isArray(saved.completed) ? saved.completed : [];
+      mealBoxes.forEach(box => { box.checked = completed.includes(box.dataset.meal); });
+      displayedWeek = week;
+    }
+
+    restoreMeals(getWeek());
+    window.addEventListener("focus", () => {
+      const week = getWeek();
+      if (week !== displayedWeek) restoreMeals(week);
+    });
+    mealTable.addEventListener("change", event => {
+      const week = getWeek();
+      if (week !== displayedWeek) {
+        const checked = event.target.checked;
+        restoreMeals(week);
+        event.target.checked = checked;
+      }
+      const completed = mealBoxes.filter(box => box.checked).map(box => box.dataset.meal);
+      save("gem-meals", { week, completed });
+    });
+
+    // Use a native dialog so Escape closes the photo and focus returns to its card.
+    const lightbox = document.querySelector("#lightbox");
+    const lightboxImage = document.querySelector("#lightbox-image");
+    const lightboxCaption = document.querySelector("#lightbox-caption");
+    document.querySelectorAll(".gallery-card").forEach(card => {
+      card.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !lightbox.showModal) return;
+        event.preventDefault();
+        lightboxImage.src = card.href;
+        lightboxImage.alt = card.querySelector("img").alt;
+        lightboxCaption.textContent = card.querySelector("span").textContent;
+        lightbox.showModal();
+      });
+    });
+  </script>
+</body>
+</html>
